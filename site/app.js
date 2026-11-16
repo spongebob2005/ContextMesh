@@ -12,6 +12,19 @@
   var nav = $("#nav");
   var navLinks = $("#navLinks");
   var navToggle = $("#navToggle");
+  var mobileNavMq = window.matchMedia("(max-width: 920px)");
+
+  function setNavOpen(open) {
+    if (!navLinks || !navToggle) return;
+    navLinks.classList.toggle("open", open);
+    navToggle.classList.toggle("is-open", open);
+    navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    document.body.classList.toggle("nav-open", open);
+  }
+
+  function closeNav() {
+    setNavOpen(false);
+  }
 
   function onScrollNav() {
     if (nav) nav.classList.toggle("scrolled", window.scrollY > 12);
@@ -20,16 +33,30 @@
   onScrollNav();
 
   if (navToggle && navLinks) {
+    // Backdrop for the mobile drawer (created once).
+    var navOverlay = document.createElement("div");
+    navOverlay.className = "nav-overlay";
+    navOverlay.setAttribute("aria-hidden", "true");
+    document.body.appendChild(navOverlay);
+
     navToggle.addEventListener("click", function () {
-      var open = navLinks.classList.toggle("open");
-      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      setNavOpen(!navLinks.classList.contains("open"));
     });
+    navOverlay.addEventListener("click", closeNav);
     navLinks.querySelectorAll("a").forEach(function (a) {
-      a.addEventListener("click", function () {
-        navLinks.classList.remove("open");
-        navToggle.setAttribute("aria-expanded", "false");
-      });
+      a.addEventListener("click", closeNav);
     });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape") closeNav();
+    });
+    function onMobileNavMq() {
+      if (!mobileNavMq.matches) closeNav();
+    }
+    if (typeof mobileNavMq.addEventListener === "function") {
+      mobileNavMq.addEventListener("change", onMobileNavMq);
+    } else if (typeof mobileNavMq.addListener === "function") {
+      mobileNavMq.addListener(onMobileNavMq);
+    }
   }
 
   // active section link

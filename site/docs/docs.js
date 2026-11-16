@@ -6,10 +6,16 @@
   const sectionLinks = document.querySelectorAll(".side-link[href^='#']");
   const sections = [...document.querySelectorAll(".doc-section[id]")];
 
+  const mobileSideMq = window.matchMedia("(max-width: 980px)");
+
   function setSideOpen(open) {
     body.classList.toggle("side-open", open);
     if (sideToggle) {
       sideToggle.setAttribute("aria-expanded", open ? "true" : "false");
+      sideToggle.setAttribute(
+        "aria-label",
+        open ? "Close documentation menu" : "Open documentation menu"
+      );
     }
   }
 
@@ -21,15 +27,22 @@
 
   sectionLinks.forEach((link) => {
     link.addEventListener("click", () => {
-      if (window.matchMedia("(max-width: 980px)").matches) {
-        setSideOpen(false);
-      }
+      if (mobileSideMq.matches) setSideOpen(false);
     });
   });
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") setSideOpen(false);
   });
+
+  function onMobileSideMq() {
+    if (!mobileSideMq.matches) setSideOpen(false);
+  }
+  if (typeof mobileSideMq.addEventListener === "function") {
+    mobileSideMq.addEventListener("change", onMobileSideMq);
+  } else if (typeof mobileSideMq.addListener === "function") {
+    mobileSideMq.addListener(onMobileSideMq);
+  }
 
   copyButtons.forEach((button) => {
     button.addEventListener("click", async () => {

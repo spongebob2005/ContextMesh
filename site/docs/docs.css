@@ -262,6 +262,10 @@ code,
   transition: opacity 0.25s var(--ease);
 }
 
+body.side-open {
+  overflow: hidden;
+}
+
 body.side-open .side-overlay {
   opacity: 1;
   pointer-events: auto;
@@ -1308,13 +1312,31 @@ td code {
     display: none;
   }
 
+  .topbar-inner {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+
+  .content {
+    padding: 24px max(16px, env(safe-area-inset-right)) 64px max(16px, env(safe-area-inset-left));
+  }
+
   .hero h1 {
     max-width: none;
+  }
+
+  .sidebar {
+    width: min(300px, 92vw);
+    padding-bottom: max(40px, env(safe-area-inset-bottom));
   }
 
   th,
   td {
     padding: 10px 12px;
+  }
+
+  .swagger-ui .opblock-summary {
+    flex-wrap: wrap;
   }
 }
 
