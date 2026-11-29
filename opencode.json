@@ -1,0 +1,8 @@
+{
+  "mcp": {
+    "dodopayments": {
+      "type": "remote",
+      "url": "https://mcp.dodopayments.com/mcp"
+    }
+  }
+}

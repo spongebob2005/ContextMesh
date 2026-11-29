@@ -402,7 +402,7 @@ post("/v1/session", {
           <p class="eyebrow">Try the API</p>
           <h2 class="h2">Send a task, inspect the context pack.</h2>
         </div>
-        <p class="section-lede demo-note">This calls <span class="mono-sm">POST /v1/plan</span> on the live service and renders the JSON response below. Works with recorded packs if the API is offline.</p>
+        <p class="section-lede demo-note">This calls <span class="mono-sm">POST /v1/plan</span> on the live service and renders the JSON response below. If the API is offline it silently shows recorded packs — reload after starting the service to go live.</p>
       </div>
 
       <div class="demo-shell" data-reveal>
@@ -550,7 +550,7 @@ post("/v1/session", {
             <li>Shared context graph</li>
             <li>99.9% uptime target</li>
           </ul>
-          <button class="btn btn-primary btn-block js-pilot" type="button">Start a pilot</button>
+          <button class="btn btn-primary btn-block js-checkout" data-tier="team" data-price-id="price_team_monthly" type="button">Subscribe to Team</button>
         </article>
 
         <article class="price" data-reveal>
@@ -563,7 +563,7 @@ post("/v1/session", {
             <li>Multi-tenant namespaces</li>
             <li>SLA and support</li>
           </ul>
-          <button class="btn btn-ghost btn-block js-pilot" type="button">Talk to us</button>
+          <button class="btn btn-ghost btn-block js-checkout" data-tier="enterprise" data-price-id="price_enterprise" type="button">Get started</button>
         </article>
       </div>
     </div>
@@ -699,7 +699,45 @@ post("/v1/session", {
   </form>
 </dialog>
 
+<dialog class="checkout-dialog" id="checkoutDialog" aria-labelledby="checkoutTitle">
+  <form class="checkout-form" id="checkoutForm">
+    <button class="dialog-close" id="checkoutClose" type="button" aria-label="Close">×</button>
+    <p class="eyebrow">Subscribe</p>
+    <h2 id="checkoutTitle">Choose your plan</h2>
+    <p class="pilot-sub">Enter your work email to start a paid subscription. You'll be redirected to Dodo Payments to complete checkout.</p>
+
+    <div class="field">
+      <label for="cEmail">Work email</label>
+      <input id="cEmail" name="email" type="email" autocomplete="email" required maxlength="254">
+    </div>
+
+    <div class="field tier-picker" id="tierPicker">
+      <label class="field-label" for="cTier">Plan</label>
+      <select id="cTier" name="tier" required>
+        <option value="team">Team — $0.40 / 1,000 resolutions</option>
+        <option value="enterprise">Enterprise — custom pricing</option>
+      </select>
+    </div>
+
+    <div class="checkout-actions">
+      <button class="btn btn-primary" id="checkoutSubmit" type="button">Go to checkout</button>
+      <button class="btn btn-ghost" id="checkoutCancel" type="button">Cancel</button>
+    </div>
+    <p class="pilot-status" id="checkoutStatus" role="status" aria-live="polite"></p>
+  </form>
+</dialog>
+
 <script src="fixtures.js?v=mobile3"></script>
 <script src="app.js?v=mobile3"></script>
+<script>
+// ContextMesh Payments config — replace the placeholder price IDs below with
+// the actual price IDs from your Dodo Payments dashboard (test then live).
+window.CONTEXTMESH_PAYMENTS = window.CONTEXTMESH_PAYMENTS || {};
+Object.assign(window.CONTEXTMESH_PAYMENTS, {
+  priceTeam: "price_team_monthly",      // <-- your Dodo Team price ID
+  priceEnterprise: "price_enterprise",  // <-- your Dodo Enterprise price ID
+  baseUrl: "",                          // <-- set if the API is on another origin
+});
+</script>
 </body>
 </html>

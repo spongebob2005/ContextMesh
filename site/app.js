@@ -318,6 +318,7 @@
   var currentPack = null;
   var currentTask = "";
   var apiAvailable = null;
+  var apiDown = false; // set once the API is known unreachable; skips further fetches
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -446,18 +447,27 @@
 
   function planTask(task) {
     if (!task) return;
-    setStatus("Planning context from the graph…");
-    if (planBtn) planBtn.disabled = true;
 
     var done = function (pack, fromApi) {
       renderPack(pack, task);
       if (fromApi) {
         setStatus("Context loaded live · " + pack.trips + " round-trips, " + pack.ms + " ms", "ok");
       } else {
-        setStatus("Showing recorded pack (API unreachable). Run the service for live results.", "err");
+        setStatus("Showing recorded pack (API offline — reload after starting the service for live results).", "warn");
       }
       if (planBtn) planBtn.disabled = false;
     };
+
+    // API already known to be down: render the recorded pack directly — no fetch, no error.
+    if (apiDown) {
+      var offlinePack = getFallback(task);
+      if (offlinePack) done(offlinePack, false);
+      else { setStatus("No recorded pack for this task.", "err"); if (planBtn) planBtn.disabled = false; }
+      return;
+    }
+
+    setStatus("Planning context from the graph…");
+    if (planBtn) planBtn.disabled = true;
 
     // try API with short timeout
     var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -489,6 +499,7 @@
         if (planBtn) planBtn.disabled = false;
         return;
       }
+      apiDown = true; // remember: skip the API on every later attempt this page load
       var fb = getFallback(task);
       if (fb) done(fb, false);
       else { setStatus("API unreachable and no fallback available.", "err"); if (planBtn) planBtn.disabled = false; }
@@ -547,14 +558,28 @@
     });
   });
 
-  // init: mark first chip and run initial plan
+  // init: mark first chip, probe the API once, then run the initial plan —
+  // live if the service answered, recorded pack (silently) if it didn't.
   if (chips[0]) chips[0].setAttribute("aria-pressed", "true");
-  planTask((taskInput && taskInput.value) || "why is checkout failing in prod");
 
-  // also try to get stats early (and detect api)
-  fetch("/health", { cache: "no-store" }).then(function (r) {
-    if (r.ok) { apiAvailable = true; fetchStats(); }
-  }).catch(function () { apiAvailable = false; });
+  function probeApi() {
+    var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    var timer = setTimeout(function () { if (controller) controller.abort(); }, 2000);
+    return fetch("/health", { cache: "no-store", signal: controller ? controller.signal : undefined })
+      .then(function (r) {
+        clearTimeout(timer);
+        if (r.ok) { apiAvailable = true; fetchStats(); return; }
+        apiDown = true; // static host or service not running: don't attempt /v1/plan
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        apiDown = true;
+      });
+  }
+
+  probeApi().then(function () {
+    planTask((taskInput && taskInput.value) || "why is checkout failing in prod");
+  });
 
   // ------------------------------------------------------------------ tabs
   $$("[data-tabs]").forEach(function (root) {
@@ -646,5 +671,130 @@
       });
     });
   }
+
+  // ----------------------------------------------------------- checkout dialog
+  var checkoutDialog = $("#checkoutDialog");
+  var checkoutForm = $("#checkoutForm");
+  var checkoutStatus = $("#checkoutStatus");
+  var checkoutSubmit = $("#checkoutSubmit");
+  var checkoutEmail = $("#cEmail");
+  var checkoutTier = $("#cTier");
+
+  function paymentsBaseUrl() {
+    var cfg = window.CONTEXTMESH_PAYMENTS || {};
+    return (cfg.baseUrl || "").replace(/\/$/, "");
+  }
+
+  function apiUrl(path) {
+    var base = paymentsBaseUrl();
+    return base ? base + path : path;
+  }
+
+  function openCheckout(tier) {
+    if (!checkoutDialog) return;
+    if (checkoutTier) checkoutTier.value = tier || "team";
+    if (typeof checkoutDialog.showModal === "function") checkoutDialog.showModal();
+    else checkoutDialog.setAttribute("open", "open");
+    setTimeout(function () {
+      if (checkoutEmail) checkoutEmail.focus();
+    }, 30);
+  }
+
+  function closeCheckout() {
+    if (!checkoutDialog) return;
+    if (typeof checkoutDialog.close === "function") checkoutDialog.close();
+    else checkoutDialog.removeAttribute("open");
+    if (checkoutStatus) { checkoutStatus.textContent = ""; checkoutStatus.className = "pilot-status"; }
+    if (checkoutSubmit) checkoutSubmit.disabled = false;
+    if (checkoutForm) checkoutForm.reset();
+  }
+
+  $$(".js-checkout").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      openCheckout(btn.getAttribute("data-tier") || "team");
+    });
+  });
+
+  if (checkoutDialog) {
+    checkoutDialog.addEventListener("click", function (e) {
+      if (e.target === checkoutDialog) closeCheckout();
+    });
+  }
+  ["#checkoutClose", "#checkoutCancel"].forEach(function (sel) {
+    var el = $(sel);
+    if (el) el.addEventListener("click", closeCheckout);
+  });
+
+  if (checkoutForm && checkoutSubmit) {
+    checkoutSubmit.addEventListener("click", function () {
+      var email = (checkoutEmail || {}).value || "";
+      var tier = (checkoutTier || {}).value || "team";
+      if (!email) {
+        if (checkoutStatus) { checkoutStatus.textContent = "Please enter your work email."; checkoutStatus.className = "pilot-status err"; }
+        if (checkoutEmail) checkoutEmail.focus();
+        return;
+      }
+      var cfg = window.CONTEXTMESH_PAYMENTS || {};
+      var priceId = tier === "enterprise" ? (cfg.priceEnterprise || "") : (cfg.priceTeam || "");
+      if (!priceId) {
+        if (checkoutStatus) {
+          checkoutStatus.textContent = "No Dodo price ID configured for the " + tier + " tier (set window.CONTEXTMESH_PAYMENTS).";
+          checkoutStatus.className = "pilot-status err";
+        }
+        return;
+      }
+      if (checkoutStatus) { checkoutStatus.textContent = "Creating checkout…"; checkoutStatus.className = "pilot-status"; }
+      checkoutSubmit.disabled = true;
+
+      fetch(apiUrl("/v1/payments/checkout"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          price_id: priceId,
+          customer_email: email,
+          customer_name: ""
+        })
+      }).then(function (r) {
+        return r.json().then(function (body) { return { ok: r.ok, body: body }; });
+      }).then(function (res) {
+        if (!res.ok) {
+          var msg = (res.body && res.body.error && res.body.error.message) || "Could not create checkout.";
+          throw new Error(msg);
+        }
+        var url = res.body && res.body.checkout_url;
+        if (!url) throw new Error("No checkout URL returned.");
+        closeCheckout();
+        window.location.href = url;
+      }).catch(function (err) {
+        if (checkoutStatus) { checkoutStatus.textContent = err.message || "Could not create checkout."; checkoutStatus.className = "pilot-status err"; }
+        checkoutSubmit.disabled = false;
+      });
+    });
+  }
+
+  // ----------------------------------------------------------- billing portal
+  $$(".js-portal").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var email = prompt("Enter your work email to open the customer portal.");
+      if (!email) return;
+      fetch(apiUrl("/v1/payments/portal"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ customer_email: email })
+      }).then(function (r) {
+        return r.json().then(function (body) { return { ok: r.ok, body: body }; });
+      }).then(function (res) {
+        if (!res.ok) {
+          var msg = (res.body && res.body.error && res.body.error.message) || "Could not open portal.";
+          throw new Error(msg);
+        }
+        var url = res.body && res.body.portal_url;
+        if (!url) throw new Error("No portal URL returned.");
+        window.location.href = url;
+      }).catch(function (err) {
+        alert(err.message || "Could not open the customer portal.");
+      });
+    });
+  });
 
 })();

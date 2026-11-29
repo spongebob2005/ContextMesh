@@ -450,6 +450,7 @@ input[type="text"]:focus {
 }
 .demo-status .ok { color: var(--accent); }
 .demo-status .err { color: #ff8a94; }
+.demo-status .warn { color: #e6b45a; }
 
 .demo-metrics {
   display: grid;
