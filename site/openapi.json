@@ -344,10 +344,308 @@
           }
         }
       }
+    },
+    "/v1/payments/checkout": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Create a Dodo checkout session",
+        "description": "Creates a Dodo Payments checkout session for a pricing tier and returns the hosted checkout URL to redirect the customer to. The customer is created in Dodo if they don't exist yet. Requires DODO_API_KEY and a Dodo price ID for the tier.",
+        "operationId": "payments_checkout_v1_payments_checkout_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CheckoutRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckoutResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Missing or invalid input.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Dodo not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Dodo API error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Dodo API unreachable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payments/subscription": {
+      "get": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Get a customer's subscription / entitlement",
+        "description": "Returns the customer's Dodo-backed subscription tier and whether they may call /v1/plan. Identifies the customer by X-Customer-Email.",
+        "operationId": "payments_subscription_v1_payments_subscription_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubscriptionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "X-Customer-Email required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payments/portal": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Open the Dodo customer portal",
+        "description": "Creates a Dodo customer portal session so the customer can manage their subscription and billing details. Returns the portal URL to redirect to.",
+        "operationId": "payments_portal_v1_payments_portal_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PortalRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortalResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "X-Customer-Email required.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Dodo not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Dodo API error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/payments/webhook": {
+      "post": {
+        "tags": [
+          "payments"
+        ],
+        "summary": "Dodo Payments webhook endpoint",
+        "description": "Receives Dodo Payments webhook events (payment succeeded, subscription created/updated/deleted, ...), verifies the signature, and updates the local subscription ledger. Configure this URL (/v1/payments/webhook) in your Dodo dashboard webhook settings.",
+        "operationId": "payments_webhook_v1_payments_webhook_post",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid signature or payload.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Webhook secret not configured.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
     "schemas": {
+      "CheckoutRequest": {
+        "properties": {
+          "price_id": {
+            "type": "string",
+            "title": "Price Id",
+            "description": "Dodo price ID for the tier (from your Dodo dashboard)."
+          },
+          "customer_email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Customer Email",
+            "description": "Customer work email."
+          },
+          "customer_name": {
+            "type": "string",
+            "maxLength": 160,
+            "title": "Customer Name",
+            "description": "Customer display name.",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "price_id",
+          "customer_email"
+        ],
+        "title": "CheckoutRequest",
+        "example": {
+          "customer_email": "ada@example.com",
+          "customer_name": "Ada Lovelace",
+          "price_id": "price_team_monthly"
+        }
+      },
+      "CheckoutResponse": {
+        "properties": {
+          "checkout_url": {
+            "type": "string",
+            "title": "Checkout Url",
+            "description": "Hosted Dodo checkout URL to redirect to."
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id",
+            "description": "Dodo checkout session id."
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Id",
+            "description": "Dodo customer id."
+          }
+        },
+        "type": "object",
+        "required": [
+          "checkout_url"
+        ],
+        "title": "CheckoutResponse"
+      },
       "EntityOut": {
         "properties": {
           "entity_id": {
@@ -452,6 +750,19 @@
             "request_id": "9f2c1a7b4e01"
           }
         }
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
       },
       "HealthResponse": {
         "properties": {
@@ -697,6 +1008,48 @@
           ]
         }
       },
+      "PortalRequest": {
+        "properties": {
+          "customer_email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 3,
+            "title": "Customer Email",
+            "description": "Customer work email."
+          },
+          "return_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Return Url",
+            "description": "URL to return to after the customer exits the portal."
+          }
+        },
+        "type": "object",
+        "required": [
+          "customer_email"
+        ],
+        "title": "PortalRequest"
+      },
+      "PortalResponse": {
+        "properties": {
+          "portal_url": {
+            "type": "string",
+            "title": "Portal Url",
+            "description": "Dodo customer portal URL to redirect to."
+          }
+        },
+        "type": "object",
+        "required": [
+          "portal_url"
+        ],
+        "title": "PortalResponse"
+      },
       "SessionRequest": {
         "properties": {
           "task": {
@@ -792,6 +1145,67 @@
         ],
         "title": "StatsResponse"
       },
+      "SubscriptionResponse": {
+        "properties": {
+          "customer_email": {
+            "type": "string",
+            "title": "Customer Email"
+          },
+          "tier": {
+            "type": "string",
+            "title": "Tier",
+            "description": "free | team | enterprise"
+          },
+          "status": {
+            "type": "string",
+            "title": "Status",
+            "description": "none | active | trialing | past_due | canceled | incomplete"
+          },
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed",
+            "description": "Whether the customer may call /v1/plan right now."
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason",
+            "description": "Why access was denied, when applicable."
+          },
+          "resolutions_this_month": {
+            "type": "integer",
+            "title": "Resolutions This Month",
+            "description": "Plan resolutions used this month (free tier).",
+            "default": 0
+          },
+          "monthly_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Monthly Limit",
+            "description": "Free-tier monthly resolution cap, if any."
+          }
+        },
+        "type": "object",
+        "required": [
+          "customer_email",
+          "tier",
+          "status",
+          "allowed"
+        ],
+        "title": "SubscriptionResponse"
+      },
       "ToolOut": {
         "properties": {
           "id": {
@@ -862,6 +1276,46 @@
           "tool"
         ],
         "title": "ToolOut"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
       }
     },
     "securitySchemes": {

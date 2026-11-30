@@ -47,7 +47,10 @@
   copyButtons.forEach((button) => {
     button.addEventListener("click", async () => {
       const targetId = button.getAttribute("data-copy");
-      const target = targetId ? document.getElementById(targetId) : null;
+      const tabbed = button.hasAttribute("data-copy-tabbed")
+        ? button.closest("[data-tabs]")?.querySelector("[data-panel]:not([hidden])")
+        : null;
+      const target = tabbed || (targetId ? document.getElementById(targetId) : null);
       const text = target?.textContent?.trim() || "";
       if (!text) return;
 
@@ -66,6 +69,37 @@
         window.setTimeout(() => button.classList.remove("is-copied"), 1200);
       }
     });
+  });
+
+  // code tabs (Python / JavaScript)
+  document.querySelectorAll("[data-tabs]").forEach((group) => {
+    const tabs = group.querySelectorAll("[data-tab]");
+    const panels = group.querySelectorAll("[data-panel]");
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        const id = tab.getAttribute("data-tab");
+        tabs.forEach((t) => {
+          const on = t === tab;
+          t.classList.toggle("is-active", on);
+          t.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        panels.forEach((p) => {
+          p.hidden = p.getAttribute("data-panel") !== id;
+        });
+      });
+    });
+  });
+
+  // "#" permalink on each section heading
+  sections.forEach((section) => {
+    const heading = section.querySelector("h2");
+    if (!heading || heading.querySelector(".anchor")) return;
+    const anchor = document.createElement("a");
+    anchor.className = "anchor";
+    anchor.href = `#${section.id}`;
+    anchor.setAttribute("aria-label", `Link to ${heading.textContent.trim()}`);
+    anchor.textContent = "#";
+    heading.appendChild(anchor);
   });
 
   function setActive(id) {

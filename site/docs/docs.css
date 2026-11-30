@@ -1352,3 +1352,215 @@ td code {
     animation: none !important;
   }
 }
+
+/* ======================================================================
+   Docs revamp: start cards, endpoint detail sections, param tables,
+   code tabs, callouts, permalinks.
+   ====================================================================== */
+
+/* start-here cards under the hero */
+.hero-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 28px;
+}
+.hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 16px 16px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  background: linear-gradient(180deg, rgba(255, 255, 255, .035), rgba(255, 255, 255, 0) 55%), var(--panel);
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  transition: border-color .2s var(--ease), transform .2s var(--ease), background-color .2s var(--ease);
+}
+.hero-card:hover { color: var(--muted); border-color: var(--line-strong); background-color: var(--raised); transform: translateY(-2px); }
+.hero-card strong { color: var(--ink); font-size: 14.5px; font-weight: 600; }
+.hero-card-idx { font-family: var(--mono); font-size: 11px; color: var(--accent); letter-spacing: .08em; margin-bottom: 4px; }
+
+/* heading permalinks */
+.doc-section h2 { position: relative; }
+.anchor {
+  margin-left: 10px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: .8em;
+  font-weight: 500;
+  opacity: 0;
+  transition: opacity .15s var(--ease), color .15s var(--ease);
+}
+.doc-section h2:hover .anchor, .anchor:focus-visible { opacity: 1; }
+.anchor:hover { color: var(--accent); }
+
+/* prose after a block */
+.doc-prose-after { margin-top: 18px; }
+.doc-prose code, .ep-row p code, td code, .ep-errors code {
+  font-family: var(--mono);
+  font-size: .86em;
+}
+
+/* endpoint detail sections */
+.ep-section {
+  padding-top: 40px;
+  border-top: 1px solid var(--line-soft);
+}
+.ep-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin-bottom: 10px;
+}
+.ep-path {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--ink);
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #080d12;
+}
+.ep-tag {
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--warn);
+  border: 1px solid rgba(224, 179, 90, .3);
+  background: rgba(224, 179, 90, .06);
+  border-radius: 999px;
+  padding: 2px 9px;
+}
+.ep-tag-open { color: var(--muted); border-color: var(--line); background: transparent; }
+
+h3.sub {
+  margin: 26px 0 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+h3.sub + .table-wrap, h3.sub + .code-block { margin-top: 10px; }
+
+.params td:first-child { white-space: nowrap; }
+.params td:nth-child(2) { font-family: var(--mono); font-size: 12px; color: var(--faint); white-space: nowrap; }
+.req {
+  display: inline-block;
+  margin-left: 6px;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: #ff9b8a;
+  vertical-align: 1px;
+}
+.status.s2 { color: var(--accent); }
+h3.sub .status { font-size: 11px; letter-spacing: 0; }
+
+.ep-errors {
+  margin: 14px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  color: var(--faint);
+  font-size: 12.5px;
+}
+.ep-errors .status {
+  min-width: 0;
+  padding: 1px 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  font-size: 11.5px;
+}
+
+.code-pair {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+}
+.code-pair .code-block { margin-top: 0; }
+
+.ep-list {
+  margin-top: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  overflow: hidden;
+}
+.ep-row { padding: 14px 16px; border-top: 1px solid var(--line-soft); }
+.ep-row:first-child { border-top: 0; }
+.ep-row-head { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.ep-row-head code { font-family: var(--mono); font-size: 13px; color: var(--ink); }
+.ep-row p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.6; }
+
+/* env table */
+.env-table td:first-child { white-space: nowrap; }
+.env-table td:nth-child(2) code { color: var(--muted); }
+.env-group td {
+  padding-top: 9px;
+  padding-bottom: 9px;
+  background: rgba(17, 26, 37, .55);
+  color: var(--accent);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.dim { color: var(--faint); font-style: italic; font-size: 12.5px; }
+
+/* code tabs */
+.code-tab-bar { display: flex; gap: 2px; }
+.code-tab {
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  color: var(--faint);
+  font-family: var(--mono);
+  font-size: 11.5px;
+  transition: color .15s var(--ease), background .15s var(--ease);
+}
+.code-tab:hover { color: var(--ink); }
+.code-tab.is-active { color: var(--accent); background: var(--accent-glow); }
+.code-block pre[hidden] { display: none; }
+.code-block .tok-kw { color: #c79bff; }
+.code-block .tok-fn { color: #7eb6ff; }
+
+/* callouts */
+.callout {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--blue);
+  border-radius: var(--radius);
+  background: rgba(90, 162, 255, .05);
+}
+.callout strong { display: block; color: var(--ink); font-size: 13px; margin-bottom: 2px; }
+.callout p { margin: 0; color: var(--muted); font-size: 13.5px; }
+.callout-tip { border-left-color: var(--accent); background: rgba(55, 210, 170, .05); }
+
+/* sidebar: tidier path text */
+.side-path { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 760px) {
+  .hero-cards { grid-template-columns: 1fr; }
+  .code-pair { grid-template-columns: 1fr; }
+  .ep-tag { margin-left: 0; }
+  .params td:first-child, .env-table td:first-child { white-space: normal; overflow-wrap: anywhere; }
+  .table-wrap { overflow-x: auto; }
+}
+@media (hover: none) {
+  .anchor { opacity: .6; }
+  .hero-card:hover { transform: none; }
+}
+.table-wrap { overflow-x: auto; }

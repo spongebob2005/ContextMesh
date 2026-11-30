@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
-  <link rel="stylesheet" href="/docs/docs.css?v=mobile2">
+  <link rel="stylesheet" href="/docs/docs.css?v=docs2">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -56,40 +56,63 @@
   <div class="shell">
     <aside class="sidebar" id="sidebar" aria-label="Documentation">
       <div class="side-group">
-        <p class="side-label">Guides</p>
+        <p class="side-label">Get started</p>
         <nav class="side-nav">
           <a class="side-link is-active" href="#overview">Overview</a>
           <a class="side-link" href="#quickstart">Quickstart</a>
+          <a class="side-link" href="#integrate">Integrate an agent</a>
+        </nav>
+      </div>
+
+      <div class="side-group">
+        <p class="side-label">Guides</p>
+        <nav class="side-nav">
           <a class="side-link" href="#auth">Authentication</a>
           <a class="side-link" href="#errors">Errors</a>
+          <a class="side-link" href="#billing">Billing &amp; entitlements</a>
+          <a class="side-link" href="#config">Configuration</a>
         </nav>
       </div>
 
       <div class="side-group">
         <p class="side-label">Endpoints</p>
         <nav class="side-nav" aria-label="API endpoints">
-          <a class="side-link" href="#endpoints">
+          <a class="side-link" href="#ep-plan">
             <span class="side-method post">POST</span>
             <span class="side-path">/v1/plan</span>
           </a>
-          <a class="side-link" href="#endpoints">
+          <a class="side-link" href="#ep-session">
             <span class="side-method post">POST</span>
             <span class="side-path">/v1/session</span>
           </a>
-          <a class="side-link" href="#endpoints">
+          <a class="side-link" href="#ep-stats">
             <span class="side-method get">GET</span>
             <span class="side-path">/v1/stats</span>
           </a>
-          <a class="side-link" href="#endpoints">
+          <a class="side-link" href="#ep-health">
             <span class="side-method get">GET</span>
-            <span class="side-path">/health</span>
+            <span class="side-path">/health · /ready</span>
           </a>
-          <a class="side-link" href="#reference">API reference</a>
+          <a class="side-link" href="#ep-payments">
+            <span class="side-method post">POST</span>
+            <span class="side-path">/v1/payments/*</span>
+          </a>
+          <a class="side-link" href="#ep-pilot">
+            <span class="side-method post">POST</span>
+            <span class="side-path">/v1/pilot</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="side-group">
+        <p class="side-label">Reference</p>
+        <nav class="side-nav">
+          <a class="side-link" href="#reference">OpenAPI explorer</a>
         </nav>
       </div>
 
       <div class="side-foot">
-        <p>Self-hosted demo API. Point clients at your own base URL, then explore schemas in the reference below.</p>
+        <p>Self-hosted API. Point clients at your own base URL, or grab the <a href="/openapi.json">OpenAPI schema</a> to generate a client.</p>
       </div>
     </aside>
 
@@ -103,6 +126,24 @@
           <span class="chip">OpenAPI 3.1</span>
           <span class="chip">Base <strong>localhost:8000</strong></span>
         </div>
+
+        <div class="hero-cards">
+          <a class="hero-card" href="#quickstart">
+            <span class="hero-card-idx">01</span>
+            <strong>Quickstart</strong>
+            <span>Run HydraDB and the API locally in four commands.</span>
+          </a>
+          <a class="hero-card" href="#ep-plan">
+            <span class="hero-card-idx">02</span>
+            <strong>Plan a context pack</strong>
+            <span>The one call your agent makes before every model step.</span>
+          </a>
+          <a class="hero-card" href="#integrate">
+            <span class="hero-card-idx">03</span>
+            <strong>Integrate an agent</strong>
+            <span>The plan → run → record loop in Python or JavaScript.</span>
+          </a>
+        </div>
       </header>
 
       <aside class="notice" role="note">
@@ -112,14 +153,15 @@
         </svg>
         <div>
           <strong>Static reference</strong>
-          <p>Try-it-out is disabled on this site because the FastAPI service is not hosted here. Run the service locally (or deploy it) and use the documented base URL to call endpoints.</p>
+          <p>Try-it-out is disabled in the explorer on this page. Run the service locally (or deploy it) and call the documented base URL.</p>
         </div>
       </aside>
 
+      <!-- ============================================================ overview -->
       <section class="doc-section" id="overview">
         <h2>Overview</h2>
         <div class="doc-prose">
-          <p>ContextMesh is a self-hosted web API backed by a <strong>HydraDB</strong> graph. Before your agent calls a model, <code>POST /v1/plan</code> returns only the tools and entities that task needs. After the run, <code>POST /v1/session</code> records usage and learned aliases.</p>
+          <p>ContextMesh is a self-hosted web API backed by a <strong>HydraDB</strong> graph. Before your agent calls a model, <code>POST /v1/plan</code> returns only the tools and entities that task needs. After the run, <code>POST /v1/session</code> records usage and learned aliases so the next plan is better.</p>
           <p>Reads are concurrent. Session writes are serialized per process because HydraDB admits one writer per cell.</p>
         </div>
 
@@ -135,12 +177,52 @@
                     ↓
               session write-back updates usage and aliases</pre>
         </div>
+
+        <div class="endpoint-grid">
+          <a class="endpoint" href="#ep-plan">
+            <span class="method post">POST</span>
+            <span class="endpoint-path">/v1/plan</span>
+            <span class="endpoint-jump">Details →</span>
+            <span class="endpoint-desc">Plan a task-specific context pack.</span>
+          </a>
+          <a class="endpoint" href="#ep-session">
+            <span class="method post">POST</span>
+            <span class="endpoint-path">/v1/session</span>
+            <span class="endpoint-jump">Details →</span>
+            <span class="endpoint-desc">Record used tools and entity resolutions.</span>
+          </a>
+          <a class="endpoint" href="#ep-stats">
+            <span class="method get">GET</span>
+            <span class="endpoint-path">/v1/stats</span>
+            <span class="endpoint-jump">Details →</span>
+            <span class="endpoint-desc">Graph counts by label.</span>
+          </a>
+          <a class="endpoint" href="#ep-health">
+            <span class="method get">GET</span>
+            <span class="endpoint-path">/health · /ready</span>
+            <span class="endpoint-jump">Details →</span>
+            <span class="endpoint-desc">Liveness and readiness probes.</span>
+          </a>
+          <a class="endpoint" href="#ep-payments">
+            <span class="method post">POST</span>
+            <span class="endpoint-path">/v1/payments/*</span>
+            <span class="endpoint-jump">Details →</span>
+            <span class="endpoint-desc">Checkout, subscription, portal, and webhook.</span>
+          </a>
+          <a class="endpoint" href="#ep-pilot">
+            <span class="method post">POST</span>
+            <span class="endpoint-path">/v1/pilot</span>
+            <span class="endpoint-jump">Details →</span>
+            <span class="endpoint-desc">Save a website pilot request.</span>
+          </a>
+        </div>
       </section>
 
+      <!-- ========================================================== quickstart -->
       <section class="doc-section" id="quickstart">
         <h2>Quickstart</h2>
         <div class="doc-prose">
-          <p>Prerequisites: Python 3.10+, Docker, and a running HydraDB node. From the repository root:</p>
+          <p>Prerequisites: Python 3.10+ and Docker. Run these from the repository root.</p>
         </div>
 
         <ol class="steps">
@@ -169,7 +251,7 @@ python -m hydracontext.seed</pre>
           </li>
           <li>
             <h3>Run the API</h3>
-            <p>Serve the API and product site together.</p>
+            <p>Serves the API, this documentation, and the product site.</p>
             <div class="code-block">
               <div class="code-head">
                 <span class="code-lang">bash</span>
@@ -194,11 +276,89 @@ python -m hydracontext.seed</pre>
         </ol>
       </section>
 
+      <!-- =========================================================== integrate -->
+      <section class="doc-section" id="integrate">
+        <h2>Integrate an agent</h2>
+        <div class="doc-prose">
+          <p>Every agent step follows the same loop: <strong>plan</strong> the context, bind only the returned tools, <strong>run</strong> your model, then <strong>record</strong> what was actually used. It's plain HTTP, so it works with any framework or language.</p>
+        </div>
+
+        <div class="code-block code-tabs" data-tabs>
+          <div class="code-head">
+            <div class="code-tab-bar" role="tablist" aria-label="Integration language">
+              <button class="code-tab is-active" type="button" role="tab" aria-selected="true" data-tab="py">Python</button>
+              <button class="code-tab" type="button" role="tab" aria-selected="false" data-tab="js">JavaScript</button>
+            </div>
+            <button class="copy-btn" type="button" data-copy="code-int-py" data-copy-tabbed><span data-copy-label>Copy</span></button>
+          </div>
+          <pre id="code-int-py" data-panel="py" role="tabpanel"><span class="tok-kw">import</span> requests
+
+BASE = <span class="tok-str">"http://localhost:8000"</span>
+HEADERS = {}  <span class="tok-cmt"># add {"X-API-Key": key} when auth is enabled</span>
+
+<span class="tok-kw">def</span> <span class="tok-fn">post</span>(path, body):
+    r = requests.post(f<span class="tok-str">"{BASE}{path}"</span>, json=body, headers=HEADERS, timeout=10)
+    data = r.json()
+    <span class="tok-kw">if not</span> r.ok:
+        <span class="tok-kw">raise</span> RuntimeError(data[<span class="tok-str">"error"</span>][<span class="tok-str">"message"</span>])
+    <span class="tok-kw">return</span> data
+
+task = <span class="tok-str">"why is checkout failing in prod"</span>
+
+<span class="tok-cmt"># 1. Plan: only the context this task needs.</span>
+pack = post(<span class="tok-str">"/v1/plan"</span>, {<span class="tok-str">"task"</span>: task})
+
+<span class="tok-cmt"># 2. Bind pack["tools"] in your runtime and run the model.</span>
+used = [<span class="tok-str">"get_pod_status"</span>, <span class="tok-str">"get_events"</span>]
+
+<span class="tok-cmt"># 3. Record what was used so the next plan improves.</span>
+post(<span class="tok-str">"/v1/session"</span>, {
+    <span class="tok-str">"task"</span>: task,
+    <span class="tok-str">"used_tools"</span>: used,
+    <span class="tok-str">"resolutions"</span>: {m: e[<span class="tok-str">"name"</span>] <span class="tok-kw">for</span> m, e <span class="tok-kw">in</span> pack[<span class="tok-str">"resolved_entities"</span>].items()},
+})</pre>
+          <pre id="code-int-js" data-panel="js" role="tabpanel" hidden><span class="tok-kw">const</span> BASE = <span class="tok-str">"http://localhost:8000"</span>;
+<span class="tok-kw">const</span> headers = { <span class="tok-str">"Content-Type"</span>: <span class="tok-str">"application/json"</span> };
+<span class="tok-cmt">// headers["X-API-Key"] = key;  // when auth is enabled</span>
+
+<span class="tok-kw">async function</span> <span class="tok-fn">post</span>(path, body) {
+  <span class="tok-kw">const</span> res = <span class="tok-kw">await</span> fetch(`${BASE}${path}`, {
+    method: <span class="tok-str">"POST"</span>, headers, body: JSON.stringify(body),
+  });
+  <span class="tok-kw">const</span> data = <span class="tok-kw">await</span> res.json();
+  <span class="tok-kw">if</span> (!res.ok) <span class="tok-kw">throw new</span> Error(data.error?.message ?? `HTTP ${res.status}`);
+  <span class="tok-kw">return</span> data;
+}
+
+<span class="tok-kw">const</span> task = <span class="tok-str">"why is checkout failing in prod"</span>;
+
+<span class="tok-cmt">// 1. Plan: only the context this task needs.</span>
+<span class="tok-kw">const</span> pack = <span class="tok-kw">await</span> post(<span class="tok-str">"/v1/plan"</span>, { task });
+
+<span class="tok-cmt">// 2. Bind pack.tools in your runtime and run the model.</span>
+<span class="tok-kw">const</span> used = [<span class="tok-str">"get_pod_status"</span>, <span class="tok-str">"get_events"</span>];
+
+<span class="tok-cmt">// 3. Record what was used so the next plan improves.</span>
+<span class="tok-kw">await</span> post(<span class="tok-str">"/v1/session"</span>, {
+  task,
+  used_tools: used,
+  resolutions: Object.fromEntries(
+    Object.entries(pack.resolved_entities).map(([m, e]) =&gt; [m, e.name])
+  ),
+});</pre>
+        </div>
+
+        <div class="callout callout-tip">
+          <strong>Tip</strong>
+          <p>Prefer embedding over HTTP? The same plan and record logic is available in-process through <code>HydraContextStore</code> in the <code>hydracontext</code> Python package.</p>
+        </div>
+      </section>
+
+      <!-- ================================================================ auth -->
       <section class="doc-section" id="auth">
         <h2>Authentication</h2>
         <div class="doc-prose">
-          <p>Authentication is <strong>optional and disabled by default</strong>. Set <code>CONTEXTSMESH_API_KEY</code> to require <code>X-API-Key</code> or <code>Authorization: Bearer</code> on <code>/v1/plan</code>, <code>/v1/session</code>, and <code>/v1/stats</code>.</p>
-          <p><code>/health</code>, <code>/ready</code>, and <code>/v1/pilot</code> stay public. CORS defaults to <code>*</code> for the local demo; set <code>CONTEXTSMESH_CORS_ORIGINS</code> for a deployed browser client.</p>
+          <p>Authentication is <strong>optional and disabled by default</strong>. Set <code>CONTEXTSMESH_API_KEY</code> on the service to require a key on <code>/v1/plan</code>, <code>/v1/session</code>, and <code>/v1/stats</code>. Send it in either header:</p>
         </div>
 
         <div class="code-block">
@@ -210,12 +370,18 @@ python -m hydracontext.seed</pre>
 X-API-Key: your-key
 Authorization: Bearer your-key</pre>
         </div>
+
+        <div class="doc-prose doc-prose-after">
+          <p>A missing or wrong key returns <code>401 unauthorized</code> with a <code>WWW-Authenticate: Bearer</code> header. <code>/health</code>, <code>/ready</code>, <code>/v1/pilot</code>, and the payment routes don't require the key.</p>
+          <p>CORS defaults to <code>*</code> for local use. For a deployed browser client, set <code>CONTEXTSMESH_CORS_ORIGINS</code> to a comma-separated list of origins. In production, you can also terminate auth and TLS at your API gateway.</p>
+        </div>
       </section>
 
+      <!-- ============================================================== errors -->
       <section class="doc-section" id="errors">
         <h2>Errors</h2>
         <div class="doc-prose">
-          <p>Every response includes an <code>X-Request-ID</code> header. API errors use a consistent envelope:</p>
+          <p>Every response carries an <code>X-Request-ID</code> header. Errors use one envelope, so clients can branch on <code>error.code</code>. Validation errors (<code>422</code>) also include a <code>details</code> array.</p>
         </div>
 
         <div class="code-block">
@@ -235,89 +401,326 @@ Authorization: Bearer your-key</pre>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr>
-                <th>Status</th>
-                <th>Code</th>
-                <th>When</th>
-              </tr>
+              <tr><th>Status</th><th>Code</th><th>When</th></tr>
             </thead>
             <tbody>
-              <tr>
-                <td><span class="status s4">422</span></td>
-                <td><code>invalid_request</code></td>
-                <td>Request body or query failed validation</td>
-              </tr>
-              <tr>
-                <td><span class="status s4">401</span></td>
-                <td><code>unauthorized</code></td>
-                <td>Missing or invalid API key (when auth is enabled)</td>
-              </tr>
-              <tr>
-                <td><span class="status s5">503</span></td>
-                <td><code>graph_unavailable</code></td>
-                <td>HydraDB unreachable for a graph operation</td>
-              </tr>
-              <tr>
-                <td><span class="status s5">500</span></td>
-                <td><code>internal_error</code></td>
-                <td>Unexpected server failure</td>
-              </tr>
+              <tr><td><span class="status s4">400</span></td><td><code>bad_request</code></td><td>Missing header (e.g. <code>X-Customer-Email</code>) or invalid webhook payload</td></tr>
+              <tr><td><span class="status s4">401</span></td><td><code>unauthorized</code></td><td>Missing or invalid API key, or Dodo Payments not configured</td></tr>
+              <tr><td><span class="status s4">402</span></td><td><code>http_error</code></td><td>Entitlements are enforced and the customer may not plan. <code>message</code> and the <code>X-Entitlement-Reason</code> header give the reason; see <a href="#billing">Billing</a></td></tr>
+              <tr><td><span class="status s4">404</span></td><td><code>not_found</code></td><td>Unknown route</td></tr>
+              <tr><td><span class="status s4">422</span></td><td><code>invalid_request</code></td><td>Request body or query failed validation</td></tr>
+              <tr><td><span class="status s5">500</span></td><td><code>internal_error</code></td><td>Unexpected server failure</td></tr>
+              <tr><td><span class="status s5">502</span></td><td><code>http_error</code></td><td>Dodo Payments API failed or returned no URL</td></tr>
+              <tr><td><span class="status s5">503</span></td><td><code>graph_unavailable</code></td><td>HydraDB unreachable for a graph operation</td></tr>
             </tbody>
           </table>
         </div>
       </section>
 
-      <section class="doc-section" id="endpoints">
-        <h2>Endpoints</h2>
+      <!-- ============================================================= billing -->
+      <section class="doc-section" id="billing">
+        <h2>Billing &amp; entitlements</h2>
         <div class="doc-prose">
-          <p>Replace <code>http://localhost:8000</code> with your deployment URL when calling remotely.</p>
+          <p>Paid tiers are backed by <strong>Dodo Payments</strong>. Enforcement is <strong>off by default</strong>, so local demos stay unrestricted. Set <code>CONTEXTSMESH_ENFORCE_ENTITLEMENTS=true</code> to turn it on. Once enforcement is on, every <code>/v1/plan</code> call must identify the customer:</p>
         </div>
 
-        <div class="endpoint-grid">
-          <a class="endpoint" href="#reference">
-            <span class="method post">POST</span>
-            <span class="endpoint-path">/v1/plan</span>
-            <span class="endpoint-jump">Open reference →</span>
-            <span class="endpoint-desc">Plan a task-specific context pack. <code>top_k</code> defaults to 3, capped at 10.</span>
-          </a>
-          <a class="endpoint" href="#reference">
-            <span class="method post">POST</span>
-            <span class="endpoint-path">/v1/session</span>
-            <span class="endpoint-jump">Open reference →</span>
-            <span class="endpoint-desc">Record used tools and entity resolutions back to the graph.</span>
-          </a>
-          <a class="endpoint" href="#reference">
-            <span class="method get">GET</span>
-            <span class="endpoint-path">/v1/stats</span>
-            <span class="endpoint-jump">Open reference →</span>
-            <span class="endpoint-desc">Return graph counts by label.</span>
-          </a>
-          <a class="endpoint" href="#reference">
-            <span class="method get">GET</span>
-            <span class="endpoint-path">/health</span>
-            <span class="endpoint-jump">Open reference →</span>
-            <span class="endpoint-desc">Liveness and graph reachability.</span>
-          </a>
-          <a class="endpoint" href="#reference">
-            <span class="method get">GET</span>
-            <span class="endpoint-path">/ready</span>
-            <span class="endpoint-jump">Open reference →</span>
-            <span class="endpoint-desc">Readiness check; returns 503 when HydraDB is unreachable.</span>
-          </a>
-          <a class="endpoint" href="#reference">
-            <span class="method post">POST</span>
-            <span class="endpoint-path">/v1/pilot</span>
-            <span class="endpoint-jump">Open reference →</span>
-            <span class="endpoint-desc">Save a website pilot request to local JSONL storage.</span>
-          </a>
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button" data-copy="code-ent"><span data-copy-label>Copy</span></button>
+          </div>
+          <pre id="code-ent">curl -sS http://localhost:8000/v1/plan \
+  -H 'Content-Type: application/json' \
+  -H 'X-Customer-Email: ada@example.com' \
+  -d '{"task":"scale search in staging"}'</pre>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Tier</th><th>Access</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>free</code></td><td>1,000 plan resolutions per month. Each successful plan counts against the limit.</td></tr>
+              <tr><td><code>team</code></td><td>Unlimited while the subscription is <code>active</code> or <code>trialing</code>.</td></tr>
+              <tr><td><code>enterprise</code></td><td>Unlimited while the subscription is <code>active</code> or <code>trialing</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="doc-prose doc-prose-after">
+          <p>When a plan is refused, the API returns <code>402</code> with one of these reasons:</p>
+          <ul>
+            <li><code>customer_email_required</code>: no <code>X-Customer-Email</code> header was sent.</li>
+            <li><code>free_monthly_limit_reached</code>: the free tier has used its 1,000 resolutions this month.</li>
+            <li><code>subscription_not_active</code>: a paid subscription is past due, canceled, or incomplete.</li>
+          </ul>
+          <p>To show a customer their current tier and usage before they hit a limit, call <a href="#ep-payments"><code>GET /v1/payments/subscription</code></a>.</p>
         </div>
       </section>
 
+      <!-- ============================================================== config -->
+      <section class="doc-section" id="config">
+        <h2>Configuration</h2>
+        <div class="doc-prose">
+          <p>The service reads its settings from environment variables. <code>.env.example</code> in the repository lists them all.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table class="env-table">
+            <thead>
+              <tr><th>Variable</th><th>Default</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr class="env-group"><td colspan="3">API</td></tr>
+              <tr><td><code>CONTEXTSMESH_API_KEY</code></td><td><span class="dim">unset</span></td><td>Require this key on <code>/v1/plan</code>, <code>/v1/session</code>, <code>/v1/stats</code></td></tr>
+              <tr><td><code>CONTEXTSMESH_CORS_ORIGINS</code></td><td><code>*</code></td><td>Comma-separated allowed browser origins</td></tr>
+              <tr><td><code>CONTEXTSMESH_BASE_URL</code></td><td><code>http://localhost:8000</code></td><td>Public URL, used for checkout success/cancel redirects</td></tr>
+              <tr class="env-group"><td colspan="3">Billing</td></tr>
+              <tr><td><code>CONTEXTSMESH_ENFORCE_ENTITLEMENTS</code></td><td><code>false</code></td><td>Enforce tiers and free-tier limits on <code>/v1/plan</code></td></tr>
+              <tr><td><code>DODO_API_KEY</code></td><td><span class="dim">unset</span></td><td>Dodo Payments API key; payment routes return 401 without it</td></tr>
+              <tr><td><code>DODO_ENVIRONMENT</code></td><td><code>test</code></td><td><code>test</code> or <code>live</code></td></tr>
+              <tr><td><code>DODO_BASE_URL</code></td><td><code>https://api.dodopayments.com</code></td><td>Dodo API base URL</td></tr>
+              <tr><td><code>DODO_WEBHOOK_SECRET</code></td><td><span class="dim">unset</span></td><td>Secret used to verify webhook signatures</td></tr>
+              <tr><td><code>DODO_SIGNATURE_HEADER</code></td><td><code>Dodo-Signature</code></td><td>Header that carries the webhook signature</td></tr>
+              <tr><td><code>DODO_PRICE_FREE</code> · <code>_TEAM</code> · <code>_ENTERPRISE</code></td><td><span class="dim">unset</span></td><td>Dodo price IDs for each tier</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ============================================================ ep: plan -->
+      <section class="doc-section ep-section" id="ep-plan">
+        <div class="ep-head">
+          <span class="method post">POST</span>
+          <code class="ep-path">/v1/plan</code>
+          <span class="ep-tag">API key</span>
+        </div>
+        <h2>Plan a context pack</h2>
+        <div class="doc-prose">
+          <p>Returns the skills matched for the task, only the tools those skills need, the MCP servers behind them, and mention-to-entity resolutions. Safe to fan out concurrently across agents.</p>
+        </div>
+
+        <h3 class="sub">Request body</h3>
+        <div class="table-wrap">
+          <table class="params">
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>task</code> <span class="req">required</span></td><td>string</td><td>The task in plain language. 1–2,000 characters.</td></tr>
+              <tr><td><code>top_k</code></td><td>integer</td><td>Maximum skills to traverse. Default <code>3</code>, range 1–10.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">Headers</h3>
+        <div class="table-wrap">
+          <table class="params">
+            <thead><tr><th>Header</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>X-Customer-Email</code></td><td>string</td><td>Identifies the customer when <a href="#billing">entitlements</a> are enforced. Ignored otherwise.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3 class="sub">Response <span class="status s2">200</span></h3>
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-lang">json</span>
+            <button class="copy-btn" type="button" data-copy="code-plan-res"><span data-copy-label>Copy</span></button>
+          </div>
+          <pre id="code-plan-res">{
+  <span class="tok-key">"skills"</span>: [<span class="tok-str">"incident-triage"</span>],
+  <span class="tok-key">"tools"</span>: [
+    { <span class="tok-key">"id"</span>: 205, <span class="tok-key">"tool"</span>: <span class="tok-str">"get_events"</span>, <span class="tok-key">"kind"</span>: <span class="tok-str">"mcp_tool"</span>,
+      <span class="tok-key">"schema_json"</span>: <span class="tok-str">"{\"name\":\"get_events\",...}"</span>,
+      <span class="tok-key">"server"</span>: <span class="tok-str">"k8s"</span>, <span class="tok-key">"server_id"</span>: 303 }
+  ],
+  <span class="tok-key">"mcp_servers"</span>: [
+    { <span class="tok-key">"id"</span>: 303, <span class="tok-key">"name"</span>: <span class="tok-str">"k8s"</span>, <span class="tok-key">"command"</span>: <span class="tok-str">"npx -y mcp-server-kubernetes"</span> }
+  ],
+  <span class="tok-key">"resolved_entities"</span>: {
+    <span class="tok-key">"checkout"</span>: { <span class="tok-key">"entity_id"</span>: 402, <span class="tok-key">"name"</span>: <span class="tok-str">"checkout-api"</span>, <span class="tok-key">"kind"</span>: <span class="tok-str">"service"</span> },
+    <span class="tok-key">"prod"</span>:     { <span class="tok-key">"entity_id"</span>: 406, <span class="tok-key">"name"</span>: <span class="tok-str">"prod-us"</span>, <span class="tok-key">"kind"</span>: <span class="tok-str">"environment"</span> }
+  },
+  <span class="tok-key">"graph_round_trips"</span>: 2,
+  <span class="tok-key">"context_ms"</span>: 7.0
+}</pre>
+        </div>
+
+        <div class="table-wrap">
+          <table class="params">
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>skills</code></td><td>string[]</td><td>Matched skill names</td></tr>
+              <tr><td><code>tools</code></td><td>object[]</td><td>Only the tools this task needs: <code>tool</code>, <code>schema_json</code>, <code>server</code></td></tr>
+              <tr><td><code>mcp_servers</code></td><td>object[]</td><td>Servers behind those tools: <code>name</code>, <code>command</code></td></tr>
+              <tr><td><code>resolved_entities</code></td><td>object</td><td>Mention → <code>{ entity_id, name, kind }</code></td></tr>
+              <tr><td><code>graph_round_trips</code></td><td>integer</td><td>Graph queries used to build the pack</td></tr>
+              <tr><td><code>context_ms</code></td><td>number</td><td>Time spent in the graph, in milliseconds</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="ep-errors">Errors: <span class="status s4">401</span> <span class="status s4">402</span> <span class="status s4">422</span> <span class="status s5">503</span></p>
+      </section>
+
+      <!-- ========================================================= ep: session -->
+      <section class="doc-section ep-section" id="ep-session">
+        <div class="ep-head">
+          <span class="method post">POST</span>
+          <code class="ep-path">/v1/session</code>
+          <span class="ep-tag">API key</span>
+        </div>
+        <h2>Record a session</h2>
+        <div class="doc-prose">
+          <p>Writes one Session vertex, increments usage counters for the tools the agent actually called, and learns mention → entity aliases. A conflict guard keeps one canonical entity per mention. Writes are serialized per process.</p>
+        </div>
+
+        <h3 class="sub">Request body</h3>
+        <div class="table-wrap">
+          <table class="params">
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>task</code> <span class="req">required</span></td><td>string</td><td>The task that was planned. 1–2,000 characters.</td></tr>
+              <tr><td><code>used_tools</code></td><td>string[]</td><td>Tool names the agent called. Up to 64. Default <code>[]</code>.</td></tr>
+              <tr><td><code>resolutions</code></td><td>object</td><td>Mention → canonical entity name the agent used. Default <code>{}</code>.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="code-pair">
+          <div class="code-block">
+            <div class="code-head">
+              <span class="code-lang">request</span>
+              <button class="copy-btn" type="button" data-copy="code-sess-req"><span data-copy-label>Copy</span></button>
+            </div>
+            <pre id="code-sess-req">{
+  <span class="tok-key">"task"</span>: <span class="tok-str">"why is checkout failing in prod"</span>,
+  <span class="tok-key">"used_tools"</span>: [<span class="tok-str">"get_pod_status"</span>, <span class="tok-str">"get_events"</span>],
+  <span class="tok-key">"resolutions"</span>: {
+    <span class="tok-key">"checkout"</span>: <span class="tok-str">"checkout-api"</span>,
+    <span class="tok-key">"prod"</span>: <span class="tok-str">"prod-us"</span>
+  }
+}</pre>
+          </div>
+          <div class="code-block">
+            <div class="code-head">
+              <span class="code-lang">response · 200</span>
+            </div>
+            <pre>{
+  <span class="tok-key">"session_id"</span>: <span class="tok-str">"…"</span>
+}</pre>
+          </div>
+        </div>
+        <p class="ep-errors">Errors: <span class="status s4">401</span> <span class="status s4">422</span> <span class="status s5">503</span></p>
+      </section>
+
+      <!-- =========================================================== ep: stats -->
+      <section class="doc-section ep-section" id="ep-stats">
+        <div class="ep-head">
+          <span class="method get">GET</span>
+          <code class="ep-path">/v1/stats</code>
+          <span class="ep-tag">API key</span>
+        </div>
+        <h2>Graph stats</h2>
+        <div class="doc-prose">
+          <p>Returns vertex counts by label. Counts shown are for a freshly seeded graph. Useful for checking that seeding worked and for watching sessions and learned aliases accumulate.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">response · 200</span></div>
+          <pre>{ <span class="tok-key">"Skill"</span>: 6, <span class="tok-key">"Tool"</span>: 15, <span class="tok-key">"MCPServer"</span>: 5, <span class="tok-key">"Entity"</span>: 9, <span class="tok-key">"Alias"</span>: 10, <span class="tok-key">"Session"</span>: 0 }</pre>
+        </div>
+        <p class="ep-errors">Errors: <span class="status s4">401</span> <span class="status s5">503</span></p>
+      </section>
+
+      <!-- ========================================================== ep: health -->
+      <section class="doc-section ep-section" id="ep-health">
+        <div class="ep-head">
+          <span class="method get">GET</span>
+          <code class="ep-path">/health</code>
+          <span class="method get">GET</span>
+          <code class="ep-path">/ready</code>
+          <span class="ep-tag ep-tag-open">Public</span>
+        </div>
+        <h2>Health &amp; readiness</h2>
+        <div class="doc-prose">
+          <p>Both return the same body. <code>/health</code> always answers <code>200</code> while the process is up, so use it as a liveness probe. <code>/ready</code> answers <code>503</code> when HydraDB is unreachable, so use it as a readiness probe to keep traffic away until the graph is back.</p>
+        </div>
+        <div class="code-block">
+          <div class="code-head"><span class="code-lang">response</span></div>
+          <pre>{ <span class="tok-key">"ok"</span>: true, <span class="tok-key">"graph"</span>: <span class="tok-str">"agent"</span>, <span class="tok-key">"graph_reachable"</span>: true }</pre>
+        </div>
+      </section>
+
+      <!-- ======================================================== ep: payments -->
+      <section class="doc-section ep-section" id="ep-payments">
+        <div class="ep-head">
+          <code class="ep-path">/v1/payments/*</code>
+          <span class="ep-tag ep-tag-open">Public</span>
+        </div>
+        <h2>Payments</h2>
+        <div class="doc-prose">
+          <p>Four routes connect ContextMesh to Dodo Payments. They need <code>DODO_API_KEY</code> (and <code>DODO_WEBHOOK_SECRET</code> for webhooks); without them they return <code>401</code>. See <a href="#billing">Billing &amp; entitlements</a> for how tiers gate <code>/v1/plan</code>.</p>
+        </div>
+
+        <div class="ep-list">
+          <div class="ep-row">
+            <div class="ep-row-head"><span class="method post">POST</span><code>/v1/payments/checkout</code></div>
+            <p>Creates a hosted checkout for a tier. Body: <code>price_id</code> <span class="req">required</span>, <code>customer_email</code> <span class="req">required</span>, <code>customer_name</code>. Returns <code>checkout_url</code> to redirect to, plus <code>session_id</code> and <code>customer_id</code>.</p>
+          </div>
+          <div class="ep-row">
+            <div class="ep-row-head"><span class="method get">GET</span><code>/v1/payments/subscription</code></div>
+            <p>Returns the caller's entitlement. Requires the <code>X-Customer-Email</code> header (<code>400</code> without it). Fields: <code>tier</code>, <code>status</code>, <code>allowed</code>, <code>reason</code>, <code>resolutions_this_month</code>, <code>monthly_limit</code>.</p>
+          </div>
+          <div class="ep-row">
+            <div class="ep-row-head"><span class="method post">POST</span><code>/v1/payments/portal</code></div>
+            <p>Opens the Dodo customer portal for managing billing. Body: <code>customer_email</code> <span class="req">required</span>, <code>return_url</code>. Returns <code>portal_url</code>. Creates the Dodo customer on demand.</p>
+          </div>
+          <div class="ep-row">
+            <div class="ep-row-head"><span class="method post">POST</span><code>/v1/payments/webhook</code></div>
+            <p>Receives Dodo events, verifies the signature in <code>DODO_SIGNATURE_HEADER</code>, and updates the local subscription ledger. Register this URL in your Dodo dashboard.</p>
+          </div>
+        </div>
+
+        <div class="code-block">
+          <div class="code-head">
+            <span class="code-lang">bash</span>
+            <button class="copy-btn" type="button" data-copy="code-sub"><span data-copy-label>Copy</span></button>
+          </div>
+          <pre id="code-sub">curl -sS http://localhost:8000/v1/payments/subscription \
+  -H 'X-Customer-Email: ada@example.com'</pre>
+        </div>
+      </section>
+
+      <!-- =========================================================== ep: pilot -->
+      <section class="doc-section ep-section" id="ep-pilot">
+        <div class="ep-head">
+          <span class="method post">POST</span>
+          <code class="ep-path">/v1/pilot</code>
+          <span class="ep-tag ep-tag-open">Public</span>
+        </div>
+        <h2>Pilot requests</h2>
+        <div class="doc-prose">
+          <p>Used by the product site's "Request a pilot" form. Appends the request as a JSON line to <code>.runtime/pilots.jsonl</code> and returns <code>{ "ok": true, "message": "…" }</code>.</p>
+        </div>
+        <div class="table-wrap">
+          <table class="params">
+            <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
+            <tbody>
+              <tr><td><code>name</code> <span class="req">required</span></td><td>string</td><td>Up to 120 characters</td></tr>
+              <tr><td><code>email</code> <span class="req">required</span></td><td>string</td><td>Work email</td></tr>
+              <tr><td><code>company</code></td><td>string</td><td>Up to 160 characters</td></tr>
+              <tr><td><code>note</code></td><td>string</td><td>What they're building. Up to 2,000 characters.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ========================================================== reference -->
       <section class="doc-section is-wide" id="reference">
         <div class="ref-head">
           <div>
-            <h2>API reference</h2>
-            <p>Interactive OpenAPI explorer. Schemas and examples load from <code>/openapi.json</code>.</p>
+            <h2>OpenAPI explorer</h2>
+            <p>Full schemas for every route, loaded from <code>/openapi.json</code>.</p>
           </div>
           <div class="ref-actions">
             <a class="ref-btn" href="/openapi.json">Download OpenAPI</a>
@@ -346,6 +749,6 @@ Authorization: Bearer your-key</pre>
   </div>
 
   <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
-  <script src="/docs/docs.js?v=mobile2"></script>
+  <script src="/docs/docs.js?v=docs2"></script>
 </body>
 </html>

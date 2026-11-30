@@ -11,7 +11,7 @@
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#0b0f14">
 <link rel="icon" href="assets/contextmesh_mark.svg" type="image/svg+xml">
-<link rel="stylesheet" href="styles.css?v=mobile3">
+<link rel="stylesheet" href="styles.css?v=revamp1">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,8 +61,8 @@
   <section class="hero" id="top">
     <div class="wrap hero-grid">
       <div class="hero-copy">
-        <p class="eyebrow">Self-hosted web API · built on HydraDB</p>
-        <h1>One API call. The right context for every agent task.</h1>
+        <p class="eyebrow eyebrow-pill"><span class="live-dot" aria-hidden="true"></span>Self-hosted web API · built on HydraDB</p>
+        <h1>One API call. <span class="grad">The right context</span> for every agent task.</h1>
         <p class="lede">ContextMesh is a web API that plans context from a graph. Send a task to <code class="inline-code">/v1/plan</code> and get back only the skills, tool schemas, MCP servers, and resolved entities that task needs.</p>
         <div class="cta-row">
           <a class="btn btn-primary" href="#api">Read the API</a>
@@ -106,6 +106,7 @@
   <!-- problem -->
   <section class="section section-problem">
     <div class="wrap">
+      <p class="eyebrow">The problem</p>
       <h2 class="h2">Every agent step pays for tools it never uses.</h2>
       <p class="section-lede">Stuffing every schema into the prompt is slow, expensive, and brittle. ContextMesh gives your agent a small, exact context pack per task through a single API call.</p>
 
@@ -144,6 +145,7 @@
       </figure>
 
       <div class="how-copy">
+        <p class="eyebrow">How it works</p>
         <h2 class="h2">Call the API before the model sees anything.</h2>
         <p class="section-lede">Your agent posts a task, gets a context pack, binds only those tools, then reports what it used. The graph answers in two round-trips.</p>
 
@@ -361,7 +363,7 @@ post("/v1/session", {
         <div class="code-card">
           <div class="code-title">Structured errors</div>
 <pre><code>// 401 when an API key is enabled and missing
-{ "error": { "code": "http_error",
+{ "error": { "code": "unauthorized",
              "message": "Missing or invalid API key.",
              "request_id": "9f2c1a7b4e01" } }
 
@@ -475,6 +477,7 @@ post("/v1/session", {
   <!-- proof -->
   <section class="section section-proof" id="proof">
     <div class="wrap">
+      <p class="eyebrow">Proof</p>
       <h2 class="h2">Same model. Same tasks. Smaller context.</h2>
       <p class="section-lede">Five ops tasks, one local 1.5B model: every tool in the prompt versus the context pack returned by the API.</p>
 
@@ -522,6 +525,7 @@ post("/v1/session", {
   <!-- pricing -->
   <section class="section section-pricing" id="pricing">
     <div class="wrap">
+      <p class="eyebrow">Pricing</p>
       <h2 class="h2">Pricing that follows the agents.</h2>
       <p class="section-lede">Proposed pilot pricing for the hosted or managed API. Self-host the open stack on your own infra anytime.</p>
 
@@ -572,6 +576,7 @@ post("/v1/session", {
   <!-- faq -->
   <section class="section section-faq" id="faq">
     <div class="wrap faq-wrap">
+      <p class="eyebrow">FAQ</p>
       <h2 class="h2">API questions, answered.</h2>
 
       <details class="faq-item" data-reveal>
@@ -608,7 +613,7 @@ post("/v1/session", {
   <!-- close -->
   <section class="closing">
     <div class="wrap closing-inner" data-reveal>
-      <h2>Give every agent the right context. One call at a time.</h2>
+      <h2>Give every agent the right context. <span class="grad">One call at a time.</span></h2>
       <div class="cta-row">
         <a class="btn btn-primary" href="#api">Read the API</a>
         <a class="btn btn-ghost" href="#demo">Try it live</a>
@@ -727,8 +732,8 @@ post("/v1/session", {
   </form>
 </dialog>
 
-<script src="fixtures.js?v=mobile3"></script>
-<script src="app.js?v=mobile3"></script>
+<script src="fixtures.js?v=revamp1"></script>
+<script src="app.js?v=revamp1"></script>
 <script>
 // ContextMesh Payments config — replace the placeholder price IDs below with
 // the actual price IDs from your Dodo Payments dashboard (test then live).
