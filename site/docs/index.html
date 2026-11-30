@@ -3,19 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0b0f14">
+  <meta name="theme-color" content="#0d1420">
   <meta name="description" content="ContextMesh API docs — plan task-specific context packs, record sessions, and inspect graph health.">
   <title>ContextMesh Docs — API reference</title>
   <link rel="icon" href="/assets/contextmesh_mark.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/swagger-ui-dist@5/swagger-ui.css">
-  <link rel="stylesheet" href="/docs/docs.css?v=docs2">
+  <link rel="stylesheet" href="/docs/docs.css?v=docs4">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <div class="grain" aria-hidden="true"></div>
 
   <header class="topbar">
     <div class="topbar-inner">
@@ -91,7 +90,7 @@
           </a>
           <a class="side-link" href="#ep-health">
             <span class="side-method get">GET</span>
-            <span class="side-path">/health · /ready</span>
+            <span class="side-path">/health, /ready</span>
           </a>
           <a class="side-link" href="#ep-payments">
             <span class="side-method post">POST</span>
@@ -118,32 +117,76 @@
 
     <main class="content" id="main">
       <header class="hero">
-        <p class="kicker">Developer documentation</p>
         <h1>ContextMesh API</h1>
-        <p class="hero-lede">Plan a compact context pack for each agent task — skills, tool schemas, MCP servers, and resolved entities — then write usage back to the graph.</p>
-        <div class="hero-meta">
-          <span class="chip"><strong>v0.2.0</strong></span>
-          <span class="chip">OpenAPI 3.1</span>
-          <span class="chip">Base <strong>localhost:8000</strong></span>
-        </div>
+        <p class="hero-lede">Send a task to <code>POST /v1/plan</code> and get back only what your agent needs for it: the matching skills, their tool schemas, the MCP servers behind them, and the real names of the services it mentions.</p>
+        <p class="hero-meta">Version 0.2.0, OpenAPI 3.1. Default base URL <code>http://localhost:8000</code>.</p>
 
-        <div class="hero-cards">
-          <a class="hero-card" href="#quickstart">
-            <span class="hero-card-idx">01</span>
-            <strong>Quickstart</strong>
-            <span>Run HydraDB and the API locally in four commands.</span>
-          </a>
-          <a class="hero-card" href="#ep-plan">
-            <span class="hero-card-idx">02</span>
-            <strong>Plan a context pack</strong>
-            <span>The one call your agent makes before every model step.</span>
-          </a>
-          <a class="hero-card" href="#integrate">
-            <span class="hero-card-idx">03</span>
-            <strong>Integrate an agent</strong>
-            <span>The plan → run → record loop in Python or JavaScript.</span>
-          </a>
-        </div>
+        <figure class="trace" aria-labelledby="traceCaption">
+          <div class="trace-scroll">
+            <svg class="trace-svg" viewBox="0 0 820 318" role="img" aria-label="One plan traced through the graph. The task why is checkout failing in prod matches the skill incident-triage, which needs the tools get_pod_status and get_events on the k8s server and get_metric_series on the grafana server. The mentions checkout and prod resolve to the entities checkout-api and prod-us.">
+              <g class="trace-heads">
+                <text x="16" y="26">Task</text>
+                <text x="308" y="26"><tspan class="dot-skill">●</tspan> Skill</text>
+                <text x="510" y="26"><tspan class="dot-tool">●</tspan> Tools</text>
+                <text x="704" y="26"><tspan class="dot-server">●</tspan> MCP servers</text>
+                <text x="308" y="218"><tspan class="dot-entity">●</tspan> Entities</text>
+              </g>
+
+              <g class="trace-edges">
+                <path class="e e1" pathLength="1" d="M274 124 H308"/>
+                <path class="e e2" pathLength="1" d="M458 124 C484 124 484 69 510 69"/>
+                <path class="e e2" pathLength="1" d="M458 124 H510"/>
+                <path class="e e2" pathLength="1" d="M458 124 C484 124 484 179 510 179"/>
+                <path class="e e3" pathLength="1" d="M666 69 C685 69 685 96 704 96"/>
+                <path class="e e3" pathLength="1" d="M666 124 C685 124 685 96 704 96"/>
+                <path class="e e3" pathLength="1" d="M666 179 H704"/>
+                <path class="e e-ent" d="M141 148 C141 230 210 247 308 247"/>
+                <path class="e e-ent" d="M141 148 C141 282 210 291 308 291"/>
+              </g>
+
+              <g class="trace-labels">
+                <text x="226" y="239">checkout</text>
+                <text x="226" y="283">prod</text>
+              </g>
+
+              <g class="n n-task">
+                <rect x="16" y="100" width="258" height="48" rx="9"/>
+                <text x="30" y="129">why is checkout failing in prod</text>
+              </g>
+              <g class="n n-skill">
+                <rect x="308" y="102" width="150" height="44" rx="9"/>
+                <text x="324" y="129">incident-triage</text>
+              </g>
+              <g class="n n-tool">
+                <rect x="510" y="52" width="156" height="34" rx="8"/><text x="524" y="74">get_pod_status</text>
+                <rect x="510" y="107" width="156" height="34" rx="8"/><text x="524" y="129">get_events</text>
+                <rect x="510" y="162" width="156" height="34" rx="8"/><text x="524" y="184">get_metric_series</text>
+              </g>
+              <g class="n n-server">
+                <rect x="704" y="79" width="100" height="34" rx="8"/><text x="718" y="101">k8s</text>
+                <rect x="704" y="162" width="100" height="34" rx="8"/><text x="718" y="184">grafana</text>
+              </g>
+              <g class="n n-entity">
+                <rect x="308" y="230" width="196" height="34" rx="8"/><text x="322" y="252">checkout-api</text><text class="kind" x="492" y="252" text-anchor="end">service</text>
+                <rect x="308" y="274" width="196" height="34" rx="8"/><text x="322" y="296">prod-us</text><text class="kind" x="492" y="296" text-anchor="end">environment</text>
+              </g>
+            </svg>
+          </div>
+
+          <dl class="trace-list">
+            <div class="tl tl-task"><dt>Task</dt><dd><code>why is checkout failing in prod</code></dd></div>
+            <div class="tl tl-skill"><dt>Skill</dt><dd><code>incident-triage</code></dd></div>
+            <div class="tl tl-tool"><dt>Tools</dt><dd><code>get_pod_status</code> <span>on k8s</span><br><code>get_events</code> <span>on k8s</span><br><code>get_metric_series</code> <span>on grafana</span></dd></div>
+            <div class="tl tl-entity"><dt>Entities</dt><dd><span>checkout is</span> <code>checkout-api</code><br><span>prod is</span> <code>prod-us</code></dd></div>
+          </dl>
+          <figcaption id="traceCaption">One plan, traced. The task matches 1 skill, which needs 3 tools on 2 MCP servers. Its mentions resolve to 2 entities. All of it comes back in one response, from 2 graph round-trips.</figcaption>
+        </figure>
+
+        <nav class="start" aria-label="Start here">
+          <a href="#quickstart"><strong>Quickstart</strong><span>Run HydraDB and the API locally in four commands.</span></a>
+          <a href="#ep-plan"><strong>Plan a context pack</strong><span>The call your agent makes before every model step.</span></a>
+          <a href="#integrate"><strong>Integrate an agent</strong><span>The plan, run, record loop in Python or JavaScript.</span></a>
+        </nav>
       </header>
 
       <aside class="notice" role="note">
@@ -165,54 +208,36 @@
           <p>Reads are concurrent. Session writes are serialized per process because HydraDB admits one writer per cell.</p>
         </div>
 
-        <div class="flow" aria-label="Plan and session flow">
-          <pre><span class="hi">Task</span>
-  └─ plan ─► HydraDB graph
-               ├─ keywords → Skill → NEEDS → Tool → SERVED_BY → MCPServer
-               └─ mentions → Alias → RESOLVES_TO → Entity
-                    ↓
-              task-specific context pack
-                    ↓
-              agent binds tools and runs
-                    ↓
-              session write-back updates usage and aliases</pre>
-        </div>
 
         <div class="endpoint-grid">
           <a class="endpoint" href="#ep-plan">
             <span class="method post">POST</span>
             <span class="endpoint-path">/v1/plan</span>
-            <span class="endpoint-jump">Details →</span>
             <span class="endpoint-desc">Plan a task-specific context pack.</span>
           </a>
           <a class="endpoint" href="#ep-session">
             <span class="method post">POST</span>
             <span class="endpoint-path">/v1/session</span>
-            <span class="endpoint-jump">Details →</span>
             <span class="endpoint-desc">Record used tools and entity resolutions.</span>
           </a>
           <a class="endpoint" href="#ep-stats">
             <span class="method get">GET</span>
             <span class="endpoint-path">/v1/stats</span>
-            <span class="endpoint-jump">Details →</span>
             <span class="endpoint-desc">Graph counts by label.</span>
           </a>
           <a class="endpoint" href="#ep-health">
             <span class="method get">GET</span>
-            <span class="endpoint-path">/health · /ready</span>
-            <span class="endpoint-jump">Details →</span>
+            <span class="endpoint-path">/health, /ready</span>
             <span class="endpoint-desc">Liveness and readiness probes.</span>
           </a>
           <a class="endpoint" href="#ep-payments">
             <span class="method post">POST</span>
             <span class="endpoint-path">/v1/payments/*</span>
-            <span class="endpoint-jump">Details →</span>
             <span class="endpoint-desc">Checkout, subscription, portal, and webhook.</span>
           </a>
           <a class="endpoint" href="#ep-pilot">
             <span class="method post">POST</span>
             <span class="endpoint-path">/v1/pilot</span>
-            <span class="endpoint-jump">Details →</span>
             <span class="endpoint-desc">Save a website pilot request.</span>
           </a>
         </div>
@@ -483,7 +508,7 @@ Authorization: Bearer your-key</pre>
               <tr><td><code>DODO_BASE_URL</code></td><td><code>https://api.dodopayments.com</code></td><td>Dodo API base URL</td></tr>
               <tr><td><code>DODO_WEBHOOK_SECRET</code></td><td><span class="dim">unset</span></td><td>Secret used to verify webhook signatures</td></tr>
               <tr><td><code>DODO_SIGNATURE_HEADER</code></td><td><code>Dodo-Signature</code></td><td>Header that carries the webhook signature</td></tr>
-              <tr><td><code>DODO_PRICE_FREE</code> · <code>_TEAM</code> · <code>_ENTERPRISE</code></td><td><span class="dim">unset</span></td><td>Dodo price IDs for each tier</td></tr>
+              <tr><td><code>DODO_PRICE_FREE</code><br><code>DODO_PRICE_TEAM</code><br><code>DODO_PRICE_ENTERPRISE</code></td><td><span class="dim">unset</span></td><td>Dodo price IDs for each tier</td></tr>
             </tbody>
           </table>
         </div>
@@ -551,10 +576,10 @@ Authorization: Bearer your-key</pre>
           <table class="params">
             <thead><tr><th>Field</th><th>Type</th><th>Description</th></tr></thead>
             <tbody>
-              <tr><td><code>skills</code></td><td>string[]</td><td>Matched skill names</td></tr>
-              <tr><td><code>tools</code></td><td>object[]</td><td>Only the tools this task needs: <code>tool</code>, <code>schema_json</code>, <code>server</code></td></tr>
-              <tr><td><code>mcp_servers</code></td><td>object[]</td><td>Servers behind those tools: <code>name</code>, <code>command</code></td></tr>
-              <tr><td><code>resolved_entities</code></td><td>object</td><td>Mention → <code>{ entity_id, name, kind }</code></td></tr>
+              <tr><td><span class="node-dot node-skill" aria-hidden="true"></span><code>skills</code></td><td>string[]</td><td>Matched skill names</td></tr>
+              <tr><td><span class="node-dot node-tool" aria-hidden="true"></span><code>tools</code></td><td>object[]</td><td>Only the tools this task needs: <code>tool</code>, <code>schema_json</code>, <code>server</code></td></tr>
+              <tr><td><span class="node-dot node-server" aria-hidden="true"></span><code>mcp_servers</code></td><td>object[]</td><td>Servers behind those tools: <code>name</code>, <code>command</code></td></tr>
+              <tr><td><span class="node-dot node-entity" aria-hidden="true"></span><code>resolved_entities</code></td><td>object</td><td>Mention → <code>{ entity_id, name, kind }</code></td></tr>
               <tr><td><code>graph_round_trips</code></td><td>integer</td><td>Graph queries used to build the pack</td></tr>
               <tr><td><code>context_ms</code></td><td>number</td><td>Time spent in the graph, in milliseconds</td></tr>
             </tbody>
@@ -738,10 +763,9 @@ Authorization: Bearer your-key</pre>
       </section>
 
       <footer class="docs-footer">
-        <span>ContextMesh · MIT · built on HydraDB</span>
+        <span>ContextMesh is MIT licensed and built on HydraDB.</span>
         <span>
           <a href="/">Product site</a>
-          ·
           <a href="https://github.com/hydra-db/hydradb" rel="noopener noreferrer" target="_blank">HydraDB</a>
         </span>
       </footer>
@@ -749,6 +773,6 @@ Authorization: Bearer your-key</pre>
   </div>
 
   <script src="https://unpkg.com/swagger-ui-dist@5/swagger-ui-bundle.js"></script>
-  <script src="/docs/docs.js?v=docs2"></script>
+  <script src="/docs/docs.js?v=docs4"></script>
 </body>
 </html>
