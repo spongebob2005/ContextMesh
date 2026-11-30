@@ -19,6 +19,7 @@ auth-token*
 *.keystore
 *.tfstate
 *.tfstate.*
+*opencode*.json
 
 # Local data stores and logs
 *.db
