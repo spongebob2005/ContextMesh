@@ -32,6 +32,8 @@ The project has two entry points:
 This repository is a hackathon/demo build, not a hosted service or production
 SLA.
 
+https://github.com/user-attachments/assets/f906e91f-cb46-4e4b-b27a-1895d36025c2
+
 ## Contents
 
 - [How it works](#how-it-works)
